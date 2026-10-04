@@ -80,6 +80,7 @@ static void staticScenario(DeltaCoder& coder) {
     DeltaRulesTester::Static__ResetReturnsToIdle resetReturnsToIdle;
     DeltaRulesTester::Static__FailedChunkNeverCommitsOutput failedChunkNeverCommitsOutput;
     DeltaRulesTester::Static__IoBudgetSpansSteps ioBudgetSpansSteps;
+    DeltaRulesTester::Static__IoBudgetBoundsResumeVerify ioBudgetBoundsResumeVerify;
     DeltaRulesTester::Static__ClassifiesShrunkMedia classifiesShrunkMedia;
     DeltaRulesTester::Static__RejectsWrongImageCrc rejectsWrongImageCrc;
     DeltaRulesTester::Static__MediaSizeFaults mediaSizeFaults;
@@ -111,6 +112,7 @@ static void staticScenario(DeltaCoder& coder) {
         &resetReturnsToIdle,
         &failedChunkNeverCommitsOutput,
         &ioBudgetSpansSteps,
+        &ioBudgetBoundsResumeVerify,
         &classifiesShrunkMedia,
         &rejectsWrongImageCrc,
         &mediaSizeFaults,

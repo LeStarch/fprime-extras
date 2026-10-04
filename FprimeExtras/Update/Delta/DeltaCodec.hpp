@@ -25,7 +25,7 @@ namespace Update {
 //! patchChunk(), verifyFinal() — calling each stage function once per tick
 //! until it reports STAGE_DONE. Each call is bounded to one chunk (or
 //! DELTA_VERIFY_BYTES_PER_STEP bytes of CRC verification) and at most
-//! DELTA_MAX_IO_PER_STEP media accesses, so the engine may be driven from a
+//! DELTA_MAX_IO_PER_STEP media accesses (a chunk may span calls), so the engine may be driven from a
 //! rate group. All storage is fixed: four buffers sized by DeltaCodecConfig.hpp
 //! plus the state structs below.
 //!

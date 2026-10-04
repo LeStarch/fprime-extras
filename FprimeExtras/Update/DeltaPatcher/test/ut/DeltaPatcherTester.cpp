@@ -60,6 +60,9 @@ DeltaPatcherTester ::~DeltaPatcherTester() {
     (void)std::remove(this->m_old.c_str());
     (void)std::remove(this->m_patch.c_str());
     (void)std::remove(this->m_new.c_str());
+    for (const char* extra : {"/linked.bin", "/fifo", "/old-link.bin"}) {
+        (void)std::remove((this->m_dir + extra).c_str());
+    }
     (void)rmdir(this->m_dir.c_str());
 }
 
@@ -659,7 +662,21 @@ void DeltaPatcherTester ::badHeaderLeavesNoOutput() {
     writeFile(this->m_new, OLD_IMAGE, 10);
     this->apply(2);
     ASSERT_EVENTS_PatchRejected_SIZE(2);
+    ASSERT_EVENTS_PatchRejected(1, DeltaPatchStatus::BAD_HEADER);
     ASSERT_EQ(readFile(this->m_new).size(), 10u);
+}
+
+void DeltaPatcherTester ::badPath() {
+    this->sendCmd_APPLY_PATCH(0, 1, Fw::CmdStringArg(""), Fw::CmdStringArg(this->m_patch.c_str()),
+                              Fw::CmdStringArg(this->m_new.c_str()));
+    this->invoke_to_run(0, 0);
+    ASSERT_EVENTS_PatchRejected_SIZE(1);
+    ASSERT_EVENTS_PatchRejected(0, DeltaPatchStatus::BAD_PATH);
+    ASSERT_TLM_LastStatus(0, DeltaPatchStatus::BAD_PATH);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, DeltaPatcher::OPCODE_APPLY_PATCH, 1, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_EVENTS_PatchStarted_SIZE(0);
+    ASSERT_EQ(::access(this->m_new.c_str(), F_OK), -1);
 }
 
 void DeltaPatcherTester ::outputReplacedBeforeVerify() {
