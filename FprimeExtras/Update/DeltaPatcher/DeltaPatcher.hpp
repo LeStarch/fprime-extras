@@ -20,9 +20,10 @@ namespace Update {
 //! The lifecycle is the DeltaPatchMachine state machine; its `tick` actions
 //! delegate the work to the DeltaCodec and its transitions report events,
 //! telemetry and the deferred APPLY_PATCH response. All handlers and actions
-//! execute on the caller of `run` (the queue is dispatched there), so no
-//! locking is needed and the engine's fixed buffers are the only patch-time
-//! storage. The shipped LZSS coder is used unless a project supplies its own
+//! execute on the caller of `run` (the queue is dispatched there); `run` is a
+//! guarded port so an unsupported second driver is serialised by the component
+//! mutex rather than interleaving steps. The engine's fixed buffers are the
+//! only patch-time storage. The shipped LZSS coder is used unless a project supplies its own
 //! via `setCoder()` during topology setup, before rate groups start.
 class DeltaPatcher final : public DeltaPatcherComponentBase {
     friend class DeltaPatcherTester;
@@ -255,8 +256,7 @@ class DeltaPatcher final : public DeltaPatcherComponentBase {
     //! everything else.
     bool isPatchBound() const;
 
-    //! True when the three paths resolve (textually, via Os::FilePathUtils) to
-    //! three different files
+    //! Outcome of checkPaths()
     enum PathCheck {
         PATHS_DISTINCT,  //!< Three distinct, well-formed paths
         PATHS_INVALID,   //!< A path could not be resolved (empty, too long,

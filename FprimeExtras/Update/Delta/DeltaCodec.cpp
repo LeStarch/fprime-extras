@@ -319,7 +319,8 @@ DeltaCodec::Status DeltaCodec::verifyOld(StepResult& result) {
     this->m_ioCount = 0;
     const Header& header = this->m_header;
     FwSizeType budget = DELTA_VERIFY_BYTES_PER_STEP;
-    for (FwSizeType pass = 0; pass < MAX_VERIFY_PASSES && budget > 0 && this->m_verify.offset < header.oldSize;
+    for (FwSizeType pass = 0; pass < MAX_VERIFY_PASSES && budget > 0 && this->m_ioCount < DELTA_MAX_IO_PER_STEP &&
+                              this->m_verify.offset < header.oldSize;
          pass++) {
         if (this->verifySlice(*this->m_old, 0, header.oldSize, budget) != OP_OK) {
             return this->readFailure(*this->m_old, header.oldSize, OLD_IMAGE_MISMATCH);
@@ -342,7 +343,8 @@ DeltaCodec::Status DeltaCodec::verifyFinal(StepResult& result) {
     this->m_ioCount = 0;
     const Header& header = this->m_header;
     FwSizeType budget = DELTA_VERIFY_BYTES_PER_STEP;
-    for (FwSizeType pass = 0; pass < MAX_VERIFY_PASSES && budget > 0 && this->m_verify.offset < header.newSize;
+    for (FwSizeType pass = 0; pass < MAX_VERIFY_PASSES && budget > 0 && this->m_ioCount < DELTA_MAX_IO_PER_STEP &&
+                              this->m_verify.offset < header.newSize;
          pass++) {
         if (this->verifySlice(*this->m_new, 0, header.newSize, budget) != OP_OK) {
             return this->readFailure(*this->m_new, header.newSize, NEW_IMAGE_MISMATCH);
@@ -723,7 +725,7 @@ DeltaCodec::Status DeltaCodec::readOld(FwSizeType offset, U8* out, FwSizeType& l
         this->m_ioCount++;
         cache.length = 0;
         if (this->m_old->read(offset, this->m_oldBuffer, fill) != DeltaMedia::OP_OK) {
-            return READ_ERROR;
+            return this->readFailure(*this->m_old, this->m_header.oldSize, OLD_IMAGE_MISMATCH);
         }
         cache.offset = offset;
         cache.length = fill;

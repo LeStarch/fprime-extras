@@ -105,6 +105,7 @@ class DeltaRulesTester {
     FW_RBT_DEFINE_RULE(DeltaRulesTester, Static, ResetReturnsToIdle);
     FW_RBT_DEFINE_RULE(DeltaRulesTester, Static, FailedChunkNeverCommitsOutput);
     FW_RBT_DEFINE_RULE(DeltaRulesTester, Static, IoBudgetSpansSteps);
+    FW_RBT_DEFINE_RULE(DeltaRulesTester, Static, IoBudgetBoundsResumeVerify);
     FW_RBT_DEFINE_RULE(DeltaRulesTester, Static, ClassifiesShrunkMedia);
     FW_RBT_DEFINE_RULE(DeltaRulesTester, Static, RejectsWrongImageCrc);
     FW_RBT_DEFINE_RULE(DeltaRulesTester, Static, MediaSizeFaults);
